@@ -10,12 +10,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/")
 @Tag(
         name="Chat Management",
-        description = "All chat related apis goes here."
+        description = "All chat-related APIs go here."
 )
 public class ChatController {
 
     @PostMapping
     public ResponseEntity<String> chat(){
-        return ResponseEntity.ok("This is jsut testing");
+        return ResponseEntity.ok("This is just testing");
     }
 }

@@ -1,4 +1,4 @@
-package com.csg.docmind.api;
+package com.csg.docmind.api.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -11,13 +11,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/documents")
 @Tag(
         name = "Document Management",
-        description = "Endpoints for uploading, listing and managing documents and their vectors embeddings."
+        description = "Endpoints for uploading, listing and managing documents and their vector embeddings."
 )
 public class DocumentController {
 
     @PostMapping
     @Operation(
-            summary = "Upload and index a document(PDF, DOCX, TEXT, MD, CSV",
+            summary = "Upload and index a document(PDF, DOCX, TEXT, MD, CSV)",
             description = "This api is used to upload document"
     )
     public ResponseEntity<String> uploadDocument() {

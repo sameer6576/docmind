@@ -20,7 +20,7 @@ public class ProjectConfig {
                                 .version("1.0.0")
                                 .contact(new Contact()
                                         .name("Substring Technologies")
-                                        .email("support@substringtechnolgoies.com")
+                                        .email("support@substringtechnologies.com")
                                         .url("https://substringtechnologies.com")
                                 )
 
