@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.transformer.splitter.TokenTextSplitter;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -79,6 +80,8 @@ public class DocumentIngestionService {
         // 3. write chunks and embedding to pg vector
 
         log.info("Writing {} vector chunks to PgVectorStore for document: {}", enrichedChunks.size(), metaData.getFilename());
+        // an interrupted or failed attempt may have left chunks behind
+        vectorStore.delete(new FilterExpressionBuilder().eq("documentId", metaData.getId().toString()).build());
         vectorStore.add(enrichedChunks);
 
         // 4. Update document status to index
