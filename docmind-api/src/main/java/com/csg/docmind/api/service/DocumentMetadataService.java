@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -18,7 +19,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class DocumentMetadataService {
+public class DocumentMetadataService implements SmartInitializingSingleton {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentMetadataService.class);
     private final DocumentMetadataRepo documentMetadataRepo;
@@ -26,6 +27,20 @@ public class DocumentMetadataService {
     private final DocumentIngestionService ingestionService;
 
     private final JdbcTemplate jdbcTemplate;
+
+    // runs before the web server starts, so no upload can be in progress yet.
+    // assumes a single app instance per database
+    @Override
+    public void afterSingletonsInstantiated() {
+        List<DocumentMetaData> interrupted = documentMetadataRepo.findByStatusIn(
+                List.of(DocumentStatus.UPLOADING, DocumentStatus.PROCESSING));
+        for (DocumentMetaData metaData : interrupted) {
+            log.warn("Marking interrupted upload as failed: {}", metaData.getFilename());
+            metaData.setStatus(DocumentStatus.FAILED);
+            metaData.setErrorMessage("Upload was interrupted. Please upload the file again.");
+            documentMetadataRepo.save(metaData);
+        }
+    }
 
     public DocumentResponseDto uploadAndProcess(MultipartFile file) {
         String fileName = file.getOriginalFilename() != null ? file.getOriginalFilename() : "document";
@@ -62,7 +77,8 @@ public class DocumentMetadataService {
             if (ex instanceof DocumentProcessingException processingException) {
                 throw processingException;
             }
-            throw new DocumentProcessingException("Failed to index document: " + ex.getMessage(), ex);
+            // not the file's fault: becomes a 500 with a generic message, details stay in the log
+            throw new IllegalStateException("Failed to index document", ex);
         }
 
 
