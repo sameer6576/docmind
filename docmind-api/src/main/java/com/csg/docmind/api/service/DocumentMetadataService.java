@@ -77,7 +77,8 @@ public class DocumentMetadataService implements SmartInitializingSingleton {
             if (ex instanceof DocumentProcessingException processingException) {
                 throw processingException;
             }
-            throw new DocumentProcessingException("Failed to index document: " + ex.getMessage(), ex);
+            // not the file's fault: becomes a 500 with a generic message, details stay in the log
+            throw new IllegalStateException("Failed to index document", ex);
         }
 
 
