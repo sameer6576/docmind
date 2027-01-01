@@ -40,8 +40,11 @@ spring:
 
 # app configuration
 app:
-  reg:
-    chunk-size: 600
+  rag:
+    chunk-size: 700
+    min-chunk-size-chars: 350
+    min-chunk-length-to-embed: 5
+    max-num-chunks: 10000
     chunk-overlap: 100
     top-k: 5
     similarity-threshold: 0.0
