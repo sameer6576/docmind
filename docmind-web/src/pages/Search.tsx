@@ -21,7 +21,7 @@ export function Search() {
   const query = params.get('q') ?? '';
   const [documentId, setDocumentId] = useState('');
   const [topK, setTopK] = useState(5);
-  const [minimum, setMinimum] = useState(0);
+  const [minimum, setMinimum] = useState(30);
   const [matches, setMatches] = useState<Citation[] | null>(null);
   const [answer, setAnswer] = useState('');
   const [error, setError] = useState('');

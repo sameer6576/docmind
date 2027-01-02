@@ -5,7 +5,8 @@ export interface Turn {
   id: number;
   question: string;
   answer: string;
-  citations: Citation[];
+  /** null until they arrive, or when they could not be loaded; empty when nothing matched. */
+  citations: Citation[] | null;
   pending: boolean;
   /** Time from sending the question to the complete answer. */
   tookMs?: number;
@@ -46,7 +47,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setScope(documentId);
     setTurns((current) => [
       ...current.map((t) => ({ ...t, pending: false })),
-      { id, question, answer: '', citations: [], pending: true },
+      { id, question, answer: '', citations: null, pending: true },
     ]);
     const options = { documentId: documentId || undefined };
     const started = performance.now();

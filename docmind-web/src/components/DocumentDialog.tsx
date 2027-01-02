@@ -24,7 +24,7 @@ export function DocumentDialog({ document: doc, onClose }: { document: DocumentI
   useEffect(() => {
     if (doc.status !== 'INDEXED') return;
     // the API cannot list chunks, so show a few found by searching inside this document
-    search(doc.filename, { documentId: doc.id, topK: 3 })
+    search(doc.filename, { documentId: doc.id, topK: 3, minSimilarity: 0 })
       .then((found) => setPassages(found.sort((a, b) => (a.chunkIndex ?? 0) - (b.chunkIndex ?? 0))))
       .catch(() => setPassages([]));
   }, [doc.id, doc.filename, doc.status]);

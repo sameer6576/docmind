@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Download, MessageSquare, Trash2 } from 'lucide-react';
+import { Download, Info, MessageSquare, Trash2 } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useChat, type Turn } from '../chat';
@@ -12,7 +12,7 @@ import { seconds, where } from '../format';
 function exportChat(turns: Turn[]) {
   const text = turns
     .map((t) => {
-      const sources = t.citations.map((c) => `- ${c.fileName} (${where(c)})`).join('\n');
+      const sources = (t.citations ?? []).map((c) => `- ${c.fileName} (${where(c)})`).join('\n');
       return `## ${t.question}\n\n${t.answer}${sources ? `\n\nSources:\n${sources}` : ''}`;
     })
     .join('\n\n');
@@ -64,7 +64,10 @@ export function Chat() {
             </div>
             {!t.pending && !t.answer && !t.error && <p className="mute">Stopped before an answer arrived.</p>}
             {t.error && <p className="error" role="alert">{t.error}</p>}
-            {t.citations.length > 0 && <Sources citations={t.citations} />}
+            {t.citations && t.citations.length > 0 && <Sources citations={t.citations} />}
+            {!t.pending && t.answer && t.citations?.length === 0 && (
+              <p className="mute small title"><Info size={14} aria-hidden />No matching passages found. Answered from general knowledge, not your documents.</p>
+            )}
             {!t.pending && t.answer && (
               <div className="row">
                 <CopyButton text={t.answer} />
