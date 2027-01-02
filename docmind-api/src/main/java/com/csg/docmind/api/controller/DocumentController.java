@@ -49,6 +49,30 @@ public class DocumentController {
                              );
     }
 
+    @PostMapping(value = "/upload-multiple", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(
+            summary = "Upload and index multiple documents simultaneously",
+            description = "This api is used to upload and index multiple documents."
+    )
+    public ResponseEntity<ApiResponse<List<DocumentResponseDto>>> uploadMultiple(@RequestParam("files") List<MultipartFile> files) {
+        List<DocumentResponseDto> responseDtos = documentService.uploadMultipleDocuments(files);
+        long failed = responseDtos.stream()
+                                  .filter(dto -> dto.getStatus() == DocumentStatus.FAILED)
+                                  .count();
+        String message = failed == 0 ? "Documents uploaded successfully"
+                : failed + " of " + responseDtos.size() + " documents failed to upload";
+        return ResponseEntity.status(failed == 0 ? HttpStatus.CREATED : HttpStatus.MULTI_STATUS)
+                             .body(
+                                     ApiResponse.<List<DocumentResponseDto>>
+                                                        builder()
+                                                .message(message)
+                                                .success(failed == 0)
+                                                .timestamp(LocalDateTime.now())
+                                                .data(responseDtos)
+                                                .build()
+                             );
+    }
+
     //    list all uploaded documents
 //    Method for admin
     @GetMapping

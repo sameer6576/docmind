@@ -105,6 +105,34 @@ public class DocumentMetadataService implements SmartInitializingSingleton {
         documentMetadataRepo.save(metaData);
     }
 
+    public List<DocumentResponseDto> uploadMultipleDocuments(List<MultipartFile> files) {
+
+        List<DocumentResponseDto> responseDtos = new ArrayList<>();
+
+        for (MultipartFile file : files) {
+            // one bad file must not hide the results of the others
+            try {
+                responseDtos.add(uploadAndProcess(file));
+            } catch (IllegalArgumentException | DocumentProcessingException ex) {
+                responseDtos.add(failedResult(file, ex.getMessage()));
+            } catch (Exception ex) {
+                log.error("Upload failed: {}", file.getOriginalFilename(), ex);
+                responseDtos.add(failedResult(file, "Failed to index document"));
+            }
+        }
+
+        return responseDtos;
+    }
+
+    private DocumentResponseDto failedResult(MultipartFile file, String message) {
+        return DocumentResponseDto.builder()
+                                  .fileName(file.getOriginalFilename())
+                                  .fileSize(file.getSize())
+                                  .status(DocumentStatus.FAILED)
+                                  .message(message)
+                                  .build();
+    }
+
     public List<DocumentMetadataDto> getAllDocuments() {
 
         List<DocumentMetaData> allDocuments = documentMetadataRepo.findAllByOrderByCreatedAtDesc();
