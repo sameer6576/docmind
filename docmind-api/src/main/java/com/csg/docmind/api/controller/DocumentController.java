@@ -1,7 +1,9 @@
 package com.csg.docmind.api.controller;
 
 import com.csg.docmind.api.dto.ApiResponse;
+import com.csg.docmind.api.dto.DocumentMetadataDto;
 import com.csg.docmind.api.dto.DocumentResponseDto;
+import com.csg.docmind.api.entity.DocumentStatus;
 import com.csg.docmind.api.service.DocumentMetadataService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -9,13 +11,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/documents")
@@ -47,4 +48,37 @@ public class DocumentController {
                                               .build()
                              );
     }
+
+    //    list all uploaded documents
+//    Method for admin
+    @GetMapping
+    @Operation(summary = "List all uploaded documents and their indexing status")
+    public ResponseEntity<ApiResponse<List<DocumentMetadataDto>>> getAllDocuments() {
+        java.util.List<DocumentMetadataDto> documents = documentService.getAllDocuments();
+        return ResponseEntity.ok(
+                ApiResponse.<List<DocumentMetadataDto>>
+                                   builder()
+                           .message("All documents is here")
+                           .success(true)
+                           .timestamp(LocalDateTime.now())
+                           .data(documents)
+                           .build()
+        );
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Get metadata of a specific document by ID")
+    public ResponseEntity<ApiResponse<DocumentMetadataDto>> getDocumentById(@PathVariable UUID id) {
+        DocumentMetadataDto document = documentService.getDocumentById(id);
+        return ResponseEntity.ok(
+                ApiResponse.<DocumentMetadataDto>
+                                   builder()
+                           .message("Single document is here")
+                           .success(true)
+                           .timestamp(LocalDateTime.now())
+                           .data(document)
+                           .build()
+        );
+    }
+
 }
