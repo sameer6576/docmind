@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Citation } from '../api';
+import { place } from '../format';
 
 /** Extracted text is full of stray line breaks and Markdown marks; tidy it for reading. */
 const tidy = (text: string) => text.replace(/^#+\s+/gm, '').replace(/\*\*|`{1,3}/g, '').replace(/\s+/g, ' ').trim();
@@ -19,7 +20,7 @@ export function Passage({ citation, query }: { citation: Citation; query: string
   return (
     <div className="passage">
       <div className="row between mute small">
-        <span>{citation.pageNumber != null ? `Page ${citation.pageNumber}` : `Section ${(citation.chunkIndex ?? 0) + 1}`}</span>
+        <span>{place(citation)}</span>
         {score != null && (
           <span className="match"><span className="meter" aria-hidden="true"><i style={{ width: `${score}%` }} /></span>{score}% match</span>
         )}

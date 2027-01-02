@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { ChevronDown, Download, MessageSquare, Trash2 } from 'lucide-react';
+import { Download, MessageSquare, Trash2 } from 'lucide-react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useChat, type Turn } from '../chat';
 import { AskBar } from '../components/AskBar';
 import { CopyButton } from '../components/CopyButton';
-import { FileIcon } from '../components/FileIcon';
 import { ScopeSelect } from '../components/ScopeSelect';
+import { Sources } from '../components/Sources';
 import { where } from '../format';
 
 function exportChat(turns: Turn[]) {
@@ -64,16 +64,7 @@ export function Chat() {
             </div>
             {!t.pending && !t.answer && !t.error && <p className="mute">Stopped before an answer arrived.</p>}
             {t.error && <p className="error" role="alert">{t.error}</p>}
-            {t.citations.length > 0 && (
-              <div className="grid" aria-label="Sources">
-                {t.citations.map((c, i) => (
-                  <details key={i} className="card source">
-                    <summary><span className="title"><FileIcon name={c.fileName} /><strong>{i + 1}. {c.fileName}</strong><ChevronDown size={14} aria-hidden /></span><span className="mute small">{where(c)}</span></summary>
-                    <p>{c.snippet}</p>
-                  </details>
-                ))}
-              </div>
-            )}
+            {t.citations.length > 0 && <Sources citations={t.citations} />}
             {!t.pending && t.answer && <div><CopyButton text={t.answer} /></div>}
           </section>
         ))}

@@ -13,6 +13,9 @@ export const count = (n: number | null, word: string) => `${n ?? '–'} ${word}$
 
 export const statusLabel = (status: string) => status.charAt(0) + status.slice(1).toLowerCase();
 
+export const place = (c: Citation) =>
+  c.pageNumber != null ? `Page ${c.pageNumber}` : `Section ${(c.chunkIndex ?? 0) + 1}`;
+
 export function where(citation: Citation) {
   const parts = [];
   if (citation.pageNumber != null) parts.push(`Page ${citation.pageNumber}`);
