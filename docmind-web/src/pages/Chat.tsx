@@ -39,9 +39,9 @@ export function Chat() {
         <h1>{turns[0]?.question ?? 'New chat'}</h1>
         <div className="row">
           <ScopeSelect value={scope} onChange={setScope} />
-          <label className="row mute">
-            <input type="checkbox" checked={streaming} onChange={(e) => setStreaming(e.target.checked)} />
-            Stream answer
+          <label className="switch" title="Show the answer as it is written">
+            <input type="checkbox" role="switch" checked={streaming} onChange={(e) => setStreaming(e.target.checked)} />
+            Stream
           </label>
           <button className="btn" disabled={!turns.length || busy} onClick={() => exportChat(turns)}><Download size={16} aria-hidden />Export</button>
           <button className="btn" disabled={!turns.length} onClick={clear}><Trash2 size={16} aria-hidden />Clear</button>

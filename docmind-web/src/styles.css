@@ -121,6 +121,11 @@ svg { flex: none; }
 .group-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; }
 .group-head > div { min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .group-head h3 { font-size: 15px; font-weight: 600; }
+.switch { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 6px; font-weight: 500; cursor: pointer; }
+.switch input { appearance: none; flex: none; width: 32px; height: 18px; margin: 0; padding: 2px; border-radius: 9px; background: var(--mute); cursor: pointer; transition: background 0.15s; }
+.switch input::before { content: ''; display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--card); transition: translate 0.15s; }
+.switch input:checked { background: var(--solid); }
+.switch input:checked::before { translate: 14px; }
 .sources { display: flex; flex-direction: column; gap: 8px; }
 .source-file { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .source-file .title { margin-right: 6px; max-width: 100%; font-weight: 500; }
