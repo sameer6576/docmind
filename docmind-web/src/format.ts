@@ -9,6 +9,8 @@ export function fileSize(bytes: number) {
 export const date = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
+export const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+
 export const count = (n: number | null, word: string) => `${n ?? '–'} ${word}${n === 1 ? '' : 's'}`;
 
 export const statusLabel = (status: string) => status.charAt(0) + status.slice(1).toLowerCase();

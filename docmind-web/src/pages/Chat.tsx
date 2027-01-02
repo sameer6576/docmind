@@ -7,7 +7,7 @@ import { AskBar } from '../components/AskBar';
 import { CopyButton } from '../components/CopyButton';
 import { ScopeSelect } from '../components/ScopeSelect';
 import { Sources } from '../components/Sources';
-import { where } from '../format';
+import { seconds, where } from '../format';
 
 function exportChat(turns: Turn[]) {
   const text = turns
@@ -65,7 +65,12 @@ export function Chat() {
             {!t.pending && !t.answer && !t.error && <p className="mute">Stopped before an answer arrived.</p>}
             {t.error && <p className="error" role="alert">{t.error}</p>}
             {t.citations.length > 0 && <Sources citations={t.citations} />}
-            {!t.pending && t.answer && <div><CopyButton text={t.answer} /></div>}
+            {!t.pending && t.answer && (
+              <div className="row">
+                <CopyButton text={t.answer} />
+                {t.tookMs != null && <span className="mute small">Answered in {seconds(t.tookMs)}</span>}
+              </div>
+            )}
           </section>
         ))}
         <div ref={end} />

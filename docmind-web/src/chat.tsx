@@ -7,6 +7,8 @@ export interface Turn {
   answer: string;
   citations: Citation[];
   pending: boolean;
+  /** Time from sending the question to the complete answer. */
+  tookMs?: number;
   error?: string;
 }
 
@@ -47,6 +49,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       { id, question, answer: '', citations: [], pending: true },
     ]);
     const options = { documentId: documentId || undefined };
+    const started = performance.now();
+    const took = () => ({ tookMs: performance.now() - started });
 
     try {
       if (streaming) {
@@ -55,10 +59,11 @@ export function ChatProvider({ children }: { children: ReactNode }) {
           .then((citations) => update(id, () => ({ citations })))
           .catch(() => {});
         await streamAnswer(question, options, (token) => update(id, (t) => ({ answer: t.answer + token })), controller.signal);
+        update(id, took);
         await sources;
       } else {
         const result = await ask(question, options, controller.signal);
-        update(id, () => ({ answer: result.answer, citations: result.citations }));
+        update(id, () => ({ answer: result.answer, citations: result.citations, ...took() }));
       }
     } catch (e) {
       if (!controller.signal.aborted) update(id, () => ({ error: (e as Error).message }));
