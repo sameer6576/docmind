@@ -35,14 +35,14 @@ export function Layout() {
         <NavLink to="/" end className="nav"><House size={17} aria-hidden />Home</NavLink>
         <NavLink to="/chat" className="nav"><MessageSquare size={17} aria-hidden />Chat</NavLink>
         <NavLink to="/search" className="nav" title="⌘K or Ctrl+K"><Search size={17} aria-hidden />Search<kbd aria-hidden="true">⌘K</kbd></NavLink>
-        <NavLink to="/documents" className="nav"><FolderOpen size={17} aria-hidden />Documents</NavLink>
+        <NavLink to="/documents" end className="nav"><FolderOpen size={17} aria-hidden />Documents</NavLink>
         {sideUpload && <div className="side-upload"><UploadBox compact /></div>}
         <div className="side-label">KNOWLEDGE BASE · {documents.length}</div>
         {documents.slice(0, 8).map((d) => (
-          <Link key={d.id} to={`/documents?open=${d.id}`} className="side-file" title={d.filename}>
+          <NavLink key={d.id} to={`/documents/${d.id}`} className="side-file" title={d.filename}>
             <FileIcon name={d.filename} /><span className="name">{d.filename}</span>
             <span className={`dot ${d.status}`} role="img" aria-label={statusLabel(d.status)} />
-          </Link>
+          </NavLink>
         ))}
       </nav>
       <main className="main"><Outlet /></main>

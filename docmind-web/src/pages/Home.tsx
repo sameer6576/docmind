@@ -45,7 +45,7 @@ export function Home() {
       </div>
       <div className="grid">
         {documents.slice(0, 3).map((d) => (
-          <Link key={d.id} to={`/documents?open=${d.id}`} className="card tile side-by">
+          <Link key={d.id} to={`/documents/${d.id}`} className="card tile side-by">
             <FileIcon name={d.filename} tile />
             <div><strong>{d.filename}</strong><span className="mute small">{statusLabel(d.status)} · {date(d.createdAt)}</span></div>
           </Link>

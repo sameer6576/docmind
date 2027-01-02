@@ -13,13 +13,14 @@ import { ScopeSelect } from '../components/ScopeSelect';
 import { Pick } from '../components/Pick';
 import { count } from '../format';
 
-export function Search() {
+/** Searches everything, or with a document id only that document. */
+export function Search({ documentId: only }: { documentId?: string }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const chat = useChat();
+  const chat = useChat(only);
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
-  const [documentId, setDocumentId] = useState('');
+  const [documentId, setDocumentId] = useState(only ?? '');
   const [topK, setTopK] = useState(5);
   const [minimum, setMinimum] = useState(30);
   const [matches, setMatches] = useState<Citation[] | null>(null);
@@ -58,7 +59,7 @@ export function Search() {
   const continueInChat = () => {
     chat.clear();
     chat.send(query, documentId);
-    navigate('/chat');
+    navigate(only ? `/documents/${only}` : '/chat');
   };
 
   const groups = new Map<string, Citation[]>();
@@ -69,12 +70,12 @@ export function Search() {
 
   return (
     <div className="page narrow">
-      <h1>Search</h1>
+      {!only && <h1>Search</h1>}
       <div className="results" style={{ gap: 10 }}>
-        <AskBar key={`${location.state?.focus ?? ''}${query}`} label="Search your documents" initial={query}
+        <AskBar key={`${location.state?.focus ?? ''}${query}`} label={only ? 'Search this document' : 'Search your documents'} initial={query}
           search onSubmit={submit} autoFocus />
         <div className="row" role="group" aria-label="Filters">
-          <ScopeSelect value={documentId} onChange={setDocumentId} />
+          {!only && <ScopeSelect value={documentId} onChange={setDocumentId} />}
           <Pick icon={ListFilter} label="Number of results" value={topK} onChange={(v) => setTopK(Number(v))}>
             {[3, 5, 10, 20].map((n) => <option key={n} value={n}>Top {n}</option>)}
           </Pick>
@@ -105,7 +106,7 @@ export function Search() {
         <div className="empty">
           <span className="chip-icon"><SearchX size={24} aria-hidden /></span>
           <strong>No matching passages</strong>
-          <p>Try other words, all documents, or a lower minimum match.</p>
+          <p>Try other words{!only && ', all documents'} or a lower minimum match.</p>
         </div>
       )}
 
@@ -121,14 +122,16 @@ export function Search() {
               {answer && <CopyButton text={answer} />}
             </div>
           </section>
-          <h2 className="mute">{count(matches.length, 'passage')} in {count(groups.size, 'document')}</h2>
+          <h2 className="mute">{count(matches.length, 'passage')}{!only && ` in ${count(groups.size, 'document')}`}</h2>
           {[...groups].map(([key, found]) => (
             <article className="card" key={key}>
-              <header className="group-head">
-                <FileIcon name={found[0].fileName} tile />
-                <div><h3>{found[0].fileName}</h3></div>
-                {found[0].documentId && <Link className="btn quiet" to={`/documents?open=${found[0].documentId}`}>Details<ChevronRight size={16} aria-hidden /></Link>}
-              </header>
+              {!only && (
+                <header className="group-head">
+                  <FileIcon name={found[0].fileName} tile />
+                  <div><h3>{found[0].fileName}</h3></div>
+                  {found[0].documentId && <Link className="btn quiet" to={`/documents/${found[0].documentId}`}>Open<ChevronRight size={16} aria-hidden /></Link>}
+                </header>
+              )}
               {found.map((match, i) => <Passage key={i} citation={match} query={query} />)}
             </article>
           ))}
