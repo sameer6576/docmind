@@ -122,4 +122,16 @@ public class DocumentMetadataService implements SmartInitializingSingleton {
 
     }
 
+    @Transactional
+    public void deleteDocument(UUID id) {
+        DocumentMetaData documentMetadata = documentMetadataRepo.findById(id)
+                                                                .orElseThrow(() -> new ResourceNotFoundException("Document with given id not found !!"));
+
+
+        documentMetadataRepo.delete(documentMetadata);
+        //delete the vector entries; a failure here rolls back the row delete too
+        String deleteVectorsSql = "DELETE FROM vector_store WHERE metadata->>'documentId' = ?";
+        int deletedCount = jdbcTemplate.update(deleteVectorsSql, id.toString());
+        log.info("Deleted {} vector chunks for document id {} ", deletedCount, id);
+    }
 }

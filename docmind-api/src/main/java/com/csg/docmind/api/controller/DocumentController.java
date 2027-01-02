@@ -81,4 +81,18 @@ public class DocumentController {
         );
     }
 
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Delete a document and purge its vector embeddings from vector store")
+    public ResponseEntity<ApiResponse<Void>> deleteDocument(@PathVariable UUID id) {
+        documentService.deleteDocument(id);
+        return ResponseEntity.ok(
+                ApiResponse.<Void>
+                                   builder()
+                           .message("Document deleted successfully")
+                           .success(true)
+                           .timestamp(LocalDateTime.now())
+                           .data(null)
+                           .build()
+        );
+    }
 }
