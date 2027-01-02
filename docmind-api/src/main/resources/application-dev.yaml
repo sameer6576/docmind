@@ -47,7 +47,7 @@ app:
     max-num-chunks: 10000
     chunk-overlap: 100
     top-k: 5
-    similarity-threshold: 0.0
+    similarity-threshold: 0.3
 
   cors:
     allowed-origins: "*"
