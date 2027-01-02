@@ -1,6 +1,7 @@
 package com.csg.docmind.api.controller;
 
 import com.csg.docmind.api.dto.ApiResponse;
+import com.csg.docmind.api.dto.ChunkPageDto;
 import com.csg.docmind.api.dto.DocumentMetadataDto;
 import com.csg.docmind.api.dto.DocumentResponseDto;
 import com.csg.docmind.api.entity.DocumentStatus;
@@ -101,6 +102,25 @@ public class DocumentController {
                            .success(true)
                            .timestamp(LocalDateTime.now())
                            .data(document)
+                           .build()
+        );
+    }
+
+    @GetMapping("/{id}/chunks")
+    @Operation(summary = "List the indexed chunks of a document, optionally only those containing some text")
+    public ResponseEntity<ApiResponse<ChunkPageDto>> getChunks(
+            @PathVariable UUID id,
+            @RequestParam(name = "q", defaultValue = "") String text,
+            @RequestParam(defaultValue = "0") int offset,
+            @RequestParam(defaultValue = "50") int limit
+    ) {
+        return ResponseEntity.ok(
+                ApiResponse.<ChunkPageDto>
+                                   builder()
+                           .message("Document chunks")
+                           .success(true)
+                           .timestamp(LocalDateTime.now())
+                           .data(documentService.getChunks(id, text, offset, limit))
                            .build()
         );
     }
