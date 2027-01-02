@@ -21,6 +21,12 @@ export interface Citation {
   similarityScore: number | null;
 }
 
+export interface Chunk {
+  chunkIndex: number;
+  pageNumber: number | null;
+  content: string;
+}
+
 export interface Scope {
   documentId?: string;
   topK?: number;
@@ -56,6 +62,12 @@ const json = (body: unknown, signal?: AbortSignal): RequestInit => ({
 export const listDocuments = () => request<DocumentInfo[]>('/documents');
 
 export const deleteDocument = (id: string) => request<null>(`/documents/${id}`, { method: 'DELETE' });
+
+export const listChunks = (id: string, { q, offset, limit }: { q: string; offset: number; limit: number }, signal?: AbortSignal) =>
+  request<{ total: number; chunks: Chunk[] }>(
+    `/documents/${id}/chunks?${new URLSearchParams({ q, offset: `${offset}`, limit: `${limit}` })}`,
+    { signal },
+  );
 
 export function uploadDocument(file: File) {
   const form = new FormData();

@@ -1,5 +1,7 @@
 package com.csg.docmind.api.service;
 
+import com.csg.docmind.api.dto.ChunkDto;
+import com.csg.docmind.api.dto.ChunkPageDto;
 import com.csg.docmind.api.dto.DocumentMetadataDto;
 import com.csg.docmind.api.dto.DocumentResponseDto;
 import com.csg.docmind.api.entity.DocumentMetaData;
@@ -28,6 +30,7 @@ import java.util.UUID;
 public class DocumentMetadataService implements SmartInitializingSingleton {
 
     private static final Logger log = LoggerFactory.getLogger(DocumentMetadataService.class);
+    private static final int MAX_CHUNKS_PER_REQUEST = 100;
     private final DocumentMetadataRepo documentMetadataRepo;
     private final DocumentParserService parserService;
     private final DocumentIngestionService ingestionService;
@@ -148,6 +151,29 @@ public class DocumentMetadataService implements SmartInitializingSingleton {
         return modelMapper.map(documentMetadata, DocumentMetadataDto.class);
 
 
+    }
+
+    /** Lists a document's chunks in reading order, optionally only those containing {@code text}. */
+    public ChunkPageDto getChunks(UUID id, String text, int offset, int limit) {
+        if (offset < 0 || limit < 1 || limit > MAX_CHUNKS_PER_REQUEST) {
+            throw new IllegalArgumentException("offset must be 0 or more and limit between 1 and " + MAX_CHUNKS_PER_REQUEST);
+        }
+        if (!documentMetadataRepo.existsById(id)) {
+            throw new ResourceNotFoundException("Document with given id not found !!");
+        }
+
+        // PDF text has irregular spaces and line breaks, so compare with every run of them as one space.
+        // strpos finds empty text at position 1, so no filter matches every chunk
+        text = text.strip().replaceAll("\\s+", " ");
+        String matching = " FROM vector_store WHERE metadata->>'documentId' = ?"
+                + " AND strpos(lower(regexp_replace(content, '\\s+', ' ', 'g')), lower(?)) > 0";
+        Long total = jdbcTemplate.queryForObject("SELECT count(*)" + matching, Long.class, id.toString(), text);
+        List<ChunkDto> chunks = jdbcTemplate.query(
+                "SELECT content, (metadata->>'chunkIndex')::int AS chunk_index, (metadata->>'pageNumber')::int AS page_number"
+                        + matching + " ORDER BY chunk_index LIMIT ? OFFSET ?",
+                (rs, row) -> new ChunkDto(rs.getInt("chunk_index"), rs.getObject("page_number", Integer.class), rs.getString("content")),
+                id.toString(), text, limit, offset);
+        return new ChunkPageDto(total == null ? 0 : total, chunks);
     }
 
     @Transactional

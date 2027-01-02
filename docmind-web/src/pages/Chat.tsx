@@ -24,8 +24,23 @@ function exportChat(turns: Turn[]) {
   URL.revokeObjectURL(url);
 }
 
-export function Chat() {
-  const { turns, busy, scope, setScope, streaming, setStreaming, send, stop, clear } = useChat();
+export function ChatControls({ documentId }: { documentId?: string }) {
+  const { turns, busy, streaming, setStreaming, clear } = useChat(documentId);
+  return (
+    <div className="row">
+      <label className="switch" title="Show the answer as it is written">
+        <input type="checkbox" role="switch" checked={streaming} onChange={(e) => setStreaming(e.target.checked)} />
+        Stream
+      </label>
+      <button className="btn" disabled={!turns.length || busy} onClick={() => exportChat(turns)}><Download size={16} aria-hidden />Export</button>
+      <button className="btn" disabled={!turns.length} onClick={clear}><Trash2 size={16} aria-hidden />Clear</button>
+    </div>
+  );
+}
+
+/** The main chat, or with a document id the chat on that document's page. */
+export function Chat({ documentId }: { documentId?: string }) {
+  const { turns, busy, scope, setScope, send, stop } = useChat(documentId);
   const end = useRef<HTMLDivElement>(null);
   const length = turns.at(-1)?.answer.length;
 
@@ -35,23 +50,20 @@ export function Chat() {
 
   return (
     <>
-      <header className="chat-head row between">
-        <h1>{turns[0]?.question ?? 'New chat'}</h1>
-        <div className="row">
-          <ScopeSelect value={scope} onChange={setScope} />
-          <label className="switch" title="Show the answer as it is written">
-            <input type="checkbox" role="switch" checked={streaming} onChange={(e) => setStreaming(e.target.checked)} />
-            Stream
-          </label>
-          <button className="btn" disabled={!turns.length || busy} onClick={() => exportChat(turns)}><Download size={16} aria-hidden />Export</button>
-          <button className="btn" disabled={!turns.length} onClick={clear}><Trash2 size={16} aria-hidden />Clear</button>
-        </div>
-      </header>
+      {!documentId && (
+        <header className="chat-head row between">
+          <h1>{turns[0]?.question ?? 'New chat'}</h1>
+          <div className="row">
+            <ScopeSelect value={scope} onChange={setScope} />
+            <ChatControls />
+          </div>
+        </header>
+      )}
       <div className="page narrow thread">
         {!turns.length && (
           <div className="empty">
             <span className="chip-icon"><MessageSquare size={24} aria-hidden /></span>
-            <strong>Ask anything about your documents</strong>
+            <strong>Ask anything about {documentId ? 'this document' : 'your documents'}</strong>
             <p>Each question is answered on its own, without earlier messages.</p>
           </div>
         )}

@@ -1,15 +1,13 @@
-import { useSearchParams } from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useDocuments } from '../documents';
 import { count, fileSize } from '../format';
-import { DocumentDialog } from '../components/DocumentDialog';
 import { FileIcon } from '../components/FileIcon';
 import { StatusBadge } from '../components/StatusBadge';
 import { UploadBox } from '../components/UploadBox';
 
 export function Documents() {
   const { documents, loading, error } = useDocuments();
-  const [params, setParams] = useSearchParams();
-  const open = documents.find((d) => d.id === params.get('open'));
 
   return (
     <div className="page">
@@ -22,7 +20,7 @@ export function Documents() {
           <span className="mute">Newest first</span>
         </div>
         {documents.map((d) => (
-          <div className="doc-row" key={d.id}>
+          <Link className="doc-row" key={d.id} to={`/documents/${d.id}`}>
             <FileIcon name={d.filename} tile />
             <div className="doc-name">
               <strong>{d.filename}</strong>
@@ -33,11 +31,10 @@ export function Documents() {
               {d.status === 'FAILED' && <div className="small" style={{ color: 'var(--danger)' }}>Indexing failed. Delete it or upload the file again.</div>}
             </div>
             <StatusBadge status={d.status} />
-            <button className="btn" aria-label={`Details for ${d.filename}`} onClick={() => setParams({ open: d.id })}>Details</button>
-          </div>
+            <ChevronRight size={18} className="mute" aria-hidden />
+          </Link>
         ))}
       </section>
-      {open && <DocumentDialog key={open.id} document={open} onClose={() => setParams({})} />}
     </div>
   );
 }
